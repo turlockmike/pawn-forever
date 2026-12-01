@@ -1,20 +1,83 @@
 -- Builds Pawn_Forever/Weights.lua.
 -- Usage (from the repo root): luajit tools/generate_weights.lua "<path to GearQuestForever/_generated/ScoringWeights.generated.lua>"
 --
--- Starting point: the per-spec WoW Forever weight tables that ship with GearQuest Forever (by Henrik8210),
--- which score per point of rating. Pawn on Forever reads crit/hit/dodge/parry as percentages, so those are
--- converted with the rating-per-1% values printed on real Forever tooltips (crit 14, hit 10, dodge 12, parry 15).
+-- Sources, per stat:
+--   * GearQuest Forever (by Henrik8210) per-spec tables: every stat, and the only source for healers, Mage, Warlock and
+--     Forever's extra specs. Since GearQuest 1.4.x its crit/hit/haste/dodge/parry weights are already per 1%, which is
+--     how Pawn reads them on Forever, so they are used as they are.
+--   * WoWSims Forever sim presets (tools/sim_weights.lua): Strength, Agility, attack power, hit, crit, haste and
+--     expertise for the specs the sim covers. They are rescaled into GearQuest's units through the spec's main stat
+--     (Strength or Agility, spell damage for casters, Stamina for tanks): value = sim[stat] / sim[main] * GQ[main].
+--     Tanks keep GearQuest's survival stats (Stamina, armor, defense, dodge, parry, block); only threat stats come from the sim.
 --
 -- Each spec gets two sets of values: "leveling" (used below level 60) and "max" (level 60).
 
 local src = assert(arg[1], "pass the path to GearQuestForever's ScoringWeights.generated.lua")
 local GQ = {}
 assert(loadfile(src))(nil, GQ)
+local SIM = dofile("tools/sim_weights.lua")
 
-local PER_PERCENT = { crit = 14, hit = 10, haste = 10, dodge = 12, parry = 15, blockRating = 5 }
+-- Leveling multipliers below level 60 (GearQuest's own multipliers up to 1.3.x; GearQuest 1.4 set them all to 1).
+-- Stamina, health and Hp5 keep you alive while questing; Int, Spirit, Mp5 and mana cut downtime; armor matters more
+-- against level-appropriate mobs than in raids.
+local LEVELING = { sta = 3, health = 3, hp5 = 3, armor = 2, int = 2, spi = 2, mp5 = 2, mana = 2 }
+
+-- Rating per 1% in the WoWSims Forever sim (sim/core/base_stats_auto_gen.go).
+local SIM_PER_PERCENT = { hit = 10, crit = 14, haste = 10, expertise = 10 }
+-- Hit the sim measured below the 8% cap is worth that much only until the cap, and Pawn has no cap. Raiders reach the
+-- cap early, so those specs get half the below-cap value (never less than GearQuest's own hit weight).
+local BELOW_CAP_HIT_SHARE = 0.5
+local SIM_STATS = { "str", "agi", "ap", "rap", "hit", "crit", "haste", "expertise" }
+
+-- Mage and Warlock have no Forever sim preset. GearQuest 1.4 halved their spell hit, while every Forever caster preset
+-- (Shadow, Elemental, Balance) puts 1% spell hit at about 12 spell damage, so they take the average of those presets.
+local SPELL_HIT_FROM_SIM_CASTERS = { MAGE = true, WARLOCK = true }
+local function SimCasterHitPerSp()
+  local total, n = 0, 0
+  for _, specs in pairs(SIM) do
+    for _, sim in pairs(specs) do
+      if sim.sp then total, n = total + sim.hit * SIM_PER_PERCENT.hit / sim.sp, n + 1 end
+    end
+  end
+  return total / n
+end
+
+local function SimOverlay(cls, key, weights)
+  local sim = SIM[cls] and SIM[cls][key]
+  if not sim then
+    local out = {}
+    for k, v in pairs(weights) do out[k] = v end
+    out.expertise = nil -- GearQuest's own expertise weight is not used (see EXPERTISE_PER_HIT)
+    if SPELL_HIT_FROM_SIM_CASTERS[cls] then
+      out.hit = SimCasterHitPerSp() * assert(weights.sp, cls .. "." .. key .. ": no spell damage weight")
+    end
+    return out, nil
+  end
+  local main
+  if sim.sta then main = "sta" elseif sim.sp then main = "sp"
+  elseif (sim.str or 0) >= (sim.agi or 0) then main = "str" else main = "agi" end
+  local gqMain = assert(weights[main], cls .. "." .. key .. ": GearQuest has no " .. main .. " weight to anchor the sim")
+  local out = {}
+  for k, v in pairs(weights) do out[k] = v end
+  for _, stat in ipairs(SIM_STATS) do
+    if sim[stat] and stat ~= main then
+      out[stat] = sim[stat] * (SIM_PER_PERCENT[stat] or 1) / sim[main] * gqMain
+    end
+  end
+  if not sim.expertise then out.expertise = nil end
+  if out.haste and out.haste < 0 then out.haste = 0 end -- Shadow: the sim measured haste as a small loss
+  if sim.capped == "below" then
+    out.hit = math.max(weights.hit or 0, out.hit * BELOW_CAP_HIT_SHARE)
+  elseif sim.capped == "past" then
+    -- Measured past the cap, so the sim has no below-cap value. Below the cap hit is threat like crit.
+    out.hit = out.crit
+  end
+  return out, sim
+end
+
 local MAP = {
   str = "Strength", agi = "Agility", sta = "Stamina", int = "Intellect", spi = "Spirit",
-  ap = "Ap", rap = "Rap", feralAp = "FeralAp",
+  ap = "Ap", rap = "Rap", feralAp = "FeralAp", expertise = "ExpertiseRating",
   crit = "CritRating", hit = "HitRating", haste = "HasteRating",
   defense = "DefenseRating", dodge = "DodgeRating", parry = "ParryRating",
   blockRating = "BlockRating", blockValue = "BlockValue",
@@ -26,7 +89,8 @@ local MAP = {
   -- Pawn already reads that part as SpellDamage, so it is not mapped separately.
 }
 -- Expertise ("Equip: Reduces chance to be Dodged or Parried by 1.0%."; Pawn reads it as ExpertiseRating, per 1%).
--- GearQuest's scoring table has no expertise weight, so it is set here as a multiple of the spec's hit weight per 1%:
+-- Specs with a sim preset take the sim's expertise. For the rest, GearQuest's expertise weights (new in 1.4) are 3-10x
+-- below the sim's wherever both exist, so they are replaced by a multiple of the spec's hit weight per 1%:
 --   1    melee damage: 1% fewer dodges is worth the same as 1% fewer misses (no parries from behind).
 --   1.5  tanks: from the front it removes parries as well as dodges.
 --   0.05 hunters: only their melee swings can be dodged or parried.
@@ -69,12 +133,11 @@ end
 
 local function round(x) return math.floor(x * 10000 + 0.5) / 10000 end
 
-local function convert(row, leveling)
+local function convert(row, weights, leveling)
   local out = {}
-  for key, raw in pairs(row.weights) do
-    local mult = 1
-    if leveling and GQ.ScoringLeveling[key] and key ~= "untilLevel" then mult = GQ.ScoringLeveling[key] end
-    local v = raw * mult * (PER_PERCENT[key] or 1)
+  for key, raw in pairs(weights) do
+    local mult = leveling and LEVELING[key] or 1
+    local v = raw * mult
     if key == "resist" then
       for _, r in ipairs(RESISTS) do out[r] = round(v) end
       out.AllResist = round(v * 5)
@@ -107,9 +170,10 @@ for _, c in ipairs(CLASSES) do
   for _, s in ipairs(specs) do
     local key, specID = s[1], s[2]
     local row = assert(GQ.ScoringWeights[cls][key], cls .. "." .. key .. " missing from GearQuest data")
-    local lev, max = convert(row, true), convert(row, false)
+    local weights, sim = SimOverlay(cls, key, row.weights)
+    local lev, max = convert(row, weights, true), convert(row, weights, false)
     local perHit = (EXPERTISE_PER_HIT[cls] or {})[key]
-    if perHit then
+    if perHit and not (sim and sim.expertise) then
       for _, set in ipairs({ lev, max }) do
         if set.HitRating then set.ExpertiseRating = round(set.HitRating * perHit) end
       end

@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.4.0 (2026-11-30)
+- Weights are now tuned for raiding. Combat stats (Strength, Agility, attack power, hit, crit, haste and expertise) come from the WoWSims Forever simulator's measured weights for Warriors, Rogues, Hunters, Ret, Enhancement, Elemental, Shadow, Balance, Feral and Bear. Everything else comes from GearQuest Forever 1.4.4.
+- Sim presets used: Arms, Fury (dual wield), Protection Warrior (Balanced), Assassination, Combat (Sinister Strike), Subtlety, Beast Mastery and Marksmanship (Turret), Survival (Melee), Retribution (Unsealed Wrath), Enhancement, Elemental, Shadow, Balance, Feral Cat and Bear.
+- Hit: where the sim measured hit below the 8% cap, it counts half, because Pawn can't tell when you're capped. Mage and Warlock spell hit follows the Forever caster sims (about 12 spell damage per 1%), not GearQuest 1.4.4's halved value.
+- Expertise now comes from the sim where it has one. GearQuest's new expertise weights are not used: they are 3-10x below the sim's.
+- Protection Warrior no longer takes GearQuest 1.4.4's crit (42) and hit (25) weights, about 10x the sim's. Hit equals crit for Protection Warriors.
+- Shadow priests no longer value haste (the sim measures it as a small loss).
+- Leveling weights (below 60) keep the Stamina, health and Hp5 x3 and armor, Intellect, Spirit, Mp5 and mana x2 boosts. GearQuest 1.4 dropped them.
+- Updated for GearQuest Forever 1.4.4, which now stores crit, hit, haste, dodge and parry weights per 1%. Tested with Pawn 2.14.10.
+
 ## 1.3.1 (2026-11-21)
 - Fixed CurseForge release upload workflow (`--form-string` for JSON metadata so semicolons in release notes never break uploads) and added automated packaging validation (`tools/check_packaging.lua`).
 - Includes all 1.3.0 changes (folder rename to `Pawn_Forever`, new icon, Pawn 2.14.8 reconciliation, expanded Forever stat parsing, and GearQuest Forever 1.3.1 weights) for CurseForge users.

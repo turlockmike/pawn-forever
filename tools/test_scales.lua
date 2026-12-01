@@ -98,15 +98,30 @@ assert(combat.Values.IsAxe == nil, "Rogue Combat should allow 1H Axes on Pawn 2.
 assert(combat.Values.Is2HAxe == PawnIgnoreStatValue, "Rogue Combat should still disallow 2H Axes")
 local enh = PawnCommon.Scales[PawnGetProviderScaleName("PawnForever", "SHAMAN2")]
 assert(enh.Values.IsOffHand == PawnIgnoreStatValue, "Shaman should disallow IsOffHand on Forever")
-assert(enh.Values.Agility == 0.6, "Enhancement Agility should be 0.6 (GearQuestForever 1.3.1)")
-assert(enh.Values.Intellect == 1.5, "Enhancement leveling Intellect should be 1.5")
+local function near(a, b) return a and math.abs(a - b) < 0.01 end
+-- Sim Agility/Strength for Enhancement is 1.32 / 2.2 = 0.6.
+assert(near(enh.Values.Agility / enh.Values.Strength, 0.6), "Enhancement Agility/Strength should follow the sim (0.6)")
+assert(enh.Values.Intellect == 1.5, "Enhancement leveling Intellect should be 1.5 (GearQuest 0.75 x 2 leveling)")
 
--- 3. Bear Druid updated weights (GearQuestForever 1.3.1).
-local bear = PawnCommon.Scales[PawnGetProviderScaleName("PawnForever", "DRUID3")]
-assert(bear.Values.CritRating == 8.12, "Bear CritRating should be 8.12")
-assert(bear.Values.HitRating == 8.8, "Bear HitRating should be 8.8")
-assert(bear.Values.ExpertiseRating == 13.2, "Bear ExpertiseRating should be 13.2")
-assert(bear.Values.Stamina == 2.16, "Bear leveling Stamina should be 2.16")
+-- 3. Sim-blended weights (tools/sim_weights.lua), rescaled into GearQuest's units through the main stat.
+local function scale(id) return PawnCommon.Scales[PawnGetProviderScaleName("PawnForever", id)].Values end
+local bear = scale("DRUID3")
+-- Bear anchors on Stamina: crit = 0.32687 EP/rating x 14 rating per 1% / 1.01955 sim Stamina x 0.72 GearQuest Stamina.
+assert(near(bear.CritRating, 3.2317), "Bear CritRating should come from the sim (3.23)")
+assert(near(bear.ExpertiseRating, 1.49088 * 10 / 1.01955 * 0.72), "Bear expertise should come from the sim")
+assert(bear.DodgeRating == 8.4, "Bear dodge stays GearQuest's (the sim's dodge is a 0 placeholder)")
+assert(bear.Stamina == 2.16, "Bear leveling Stamina should be 2.16 (0.72 x 3)")
+local arms = scale("WARRIOR1")
+-- Arms hit was measured below the cap: half of 5.03 x 10 / 2.2 = 11.43 Strength per 1%.
+assert(near(arms.HitRating, 11.4318), "Arms hit should be half the sim's below-cap value")
+assert(arms.HitRating < 1.5 * arms.CritRating, "below-cap hit must not dwarf crit")
+local protWarrior = scale("WARRIOR3")
+assert(protWarrior.HitRating == protWarrior.CritRating, "Prot Warrior hit (measured past the cap) should equal crit")
+assert(protWarrior.CritRating < 10, "Prot Warrior crit must not take GearQuest 1.4.4's 42")
+assert(not scale("PRIEST3").HasteRating, "Shadow haste (a loss in the sim) should be dropped, not negative")
+local fire = scale("MAGE2")
+assert(fire.HitRating > 10 and fire.HitRating < 13, "Mage spell hit should follow the Forever caster sims (~12)")
+assert(scale("ROGUE2").ExpertiseRating > 10, "Combat expertise should come from the sim, not GearQuest's 1.6")
 
 -- 4. FirstRunVisibility swapped stock Rogue scales to Pawn Forever scales.
 for i = 1, 3 do

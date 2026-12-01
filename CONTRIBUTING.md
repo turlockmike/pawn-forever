@@ -20,11 +20,11 @@ Run from the repo root:
 - **Changelog format:** Keep `CHANGELOG.md` in reverse-chronological order (newest `## x.y.z (YYYY-MM-DD)` section at the top). CurseForge's Changelog tab only displays the latest file's changelog, so `release.yml` sends the entire versioned `CHANGELOG.md` to CurseForge (stripping `# Changelog`) and only the latest section to GitHub Releases.
 
 ## Updating Weights
-Weights are generated from GearQuest Forever's `ScoringWeights.generated.lua`:
+Weights are generated from GearQuest Forever's `ScoringWeights.generated.lua`, blended with the WoWSims Forever presets copied into `tools/sim_weights.lua` (update that file by hand from `ui/specs/<class>/<spec>/presets.ts` at a newer commit, and note the commit):
 
     luajit tools/generate_weights.lua "<AddOns>/GearQuestForever/_generated/ScoringWeights.generated.lua"
 
-Edit `tools/generate_weights.lua` (not `Pawn_Forever/Weights.lua` directly) if changing stat mappings or expertise multipliers.
+Edit `tools/generate_weights.lua` (not `Pawn_Forever/Weights.lua` directly) if changing stat mappings, the sim blending rules, the leveling multipliers or expertise multipliers. `luajit tools/test_scales.lua` checks the blending rules.
 
 ## Reconciling Upstream Pawn Updates
 1. Review Pawn's `Readme.md` changelog and inspect `TooltipParsing.lua`, `Localization*.lua`, `ScaleTemplates.lua`, and `Pawn.lua` (especially incompatibility checks and public APIs).

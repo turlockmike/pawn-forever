@@ -51,6 +51,7 @@ To change weights, edit `tools/generate_weights.lua` and run it from the repo ro
 ## Development
 - `luajit tools/check_regexes.lua` runs Pawn's tooltip patterns plus Pawn Forever's over GearQuest Forever's 33k tooltip audit and lists the stat lines nobody reads. Add `--stock` to see Pawn alone. It needs Pawn and GearQuest Forever installed. The `ADDONS` environment variable points it at your AddOns folder.
 - `luajit tools/test_parsing.lua` checks how Pawn alone and Pawn + Pawn Forever read real Forever tooltip lines (mana per 5, zone bonuses, split crit, elemental melee damage, party auras, class gating). It needs Pawn installed (or `ADDONS` pointing at it).
+- `luajit tools/compare_weights.lua [old Weights.lua]` lines up the level-60 weights from GearQuest, the WoWSims sim, Pawn's own Forever scales and Pawn Forever, all divided by the main stat. See CONTRIBUTING.md before regenerating weights.
 - `luajit tools/test_scales.lua` checks scale registration, class templates (including Rogue 1H axes), level-60 switching, upgrade migration and `/pff` commands against Pawn's `ScaleTemplates.lua`.
 - `tools/fixtures/globals_enUS.lua` holds the English game strings the patterns are built from, dumped from the Forever client.
 - `tools/wowrun.ps1 -Code 'return PawnVersion'` runs Lua inside the running game and prints the result, without typing in chat. It needs the dev add-on `tools/WowBridge` copied into `Interface\AddOns` (Windows).

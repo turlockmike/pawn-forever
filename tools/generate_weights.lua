@@ -11,6 +11,7 @@
 --     Tanks keep GearQuest's survival stats (Stamina, armor, defense, dodge, parry, block); only threat stats come from the sim.
 --
 -- Each spec gets two sets of values: "leveling" (used below level 60) and "max" (level 60).
+-- CONTRIBUTING.md "Updating Weights" has the checklist for regenerating; tools/compare_weights.lua checks the output.
 
 local src = assert(arg[1], "pass the path to GearQuestForever's ScoringWeights.generated.lua")
 local GQ = {}

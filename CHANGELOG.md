@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.4.1 (2026-12-04)
+- Weights updated from the newest WoWSims Forever simulator presets. Values below are per 1% at level 60, or per point for Agility.
+- Enhancement Shaman: hit 13 to 19.3, expertise 17.5 to 25.1, crit 16.9 to 20.4, Agility 0.66 to 0.77, haste 14.1 to 12.6.
+- Survival Hunter (melee): expertise 0.6 to 18.4, because the simulator now measures it. Crit 14 to 15.8, hit 12.4 to 11.6, haste 9.1 to 8.3, with small drops to Strength and attack power.
+- Beast Mastery and Marksmanship Hunter: haste 7.5 to 7.1.
+- Protection Warrior: expertise 18.4 to 16.1, haste 1.3 to 2.0, Agility 0.52 to 0.45.
+- All other specs are unchanged. GearQuest Forever 1.4.6 has the same weights as 1.4.4.
+- Expertise now ranks above crit for Survival and Enhancement. These are the simulator's measured values; Pawn has no expertise cap, so they do not drop once you have enough.
+- Checked against Pawn 2.14.12.
+
 ## 1.4.0 (2026-11-30)
 - Weights are now tuned for raiding. Combat stats (Strength, Agility, attack power, hit, crit, haste and expertise) come from the WoWSims Forever simulator's measured weights for Warriors, Rogues, Hunters, Ret, Enhancement, Elemental, Shadow, Balance, Feral and Bear. Everything else comes from GearQuest Forever 1.4.4.
 - Sim presets used: Arms, Fury (dual wield), Protection Warrior (Balanced), Assassination, Combat (Sinister Strike), Subtlety, Beast Mastery and Marksmanship (Turret), Survival (Melee), Retribution (Unsealed Wrath), Enhancement, Elemental, Shadow, Balance, Feral Cat and Bear.

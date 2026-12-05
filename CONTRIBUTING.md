@@ -33,11 +33,11 @@ The generator's header comment explains the blending rules: rescaling through th
 3. If many specs move by the same factor (×14 crit, ×10 hit, ×12 dodge, ×15 parry), the source changed **units**, not balance. That happened in GearQuest 1.4: its weights became per 1%. Read the header of `ScoringWeights.generated.lua` and fix the conversion; don't ship the numbers.
 4. Check GearQuest's `GQ.ScoringLeveling`. Since 1.4 it is all 1s ("do not raise these"). Pawn Forever keeps its own leveling multipliers in the generator (`LEVELING`) on purpose, so leave them alone.
 5. To pull a newer sim: in the wowsims/forever clone, read each spec's `ui/specs/<class>/<spec>/presets.ts` (feral and bear are in `ui/specs/druid/feral_ep.ts`). Copy the per-rating EP values into `tools/sim_weights.lua` and update the commit in its header. Read the comment above each preset: if it says the gear sat at the hit cap and hit was measured *below* it, set `capped = "below"`; if hit was measured *past* the cap, set `capped = "past"`. Also check the ratings per 1% in `sim/core/base_stats_auto_gen.go` against `SIM_PER_PERCENT`.
-6. Sanity limits that held at 1.4.0. Investigate before releasing if one breaks:
+6. Sanity limits that held at 1.4.1. Investigate before releasing if one breaks:
    - Melee hit at or below about 1.5× crit (Pawn has no hit cap, so a larger hit value keeps recommending hit after a raider has capped).
    - No negative weights (the sim measured Shadow haste as a small loss; the generator drops it).
    - Tank crit and hit within a few points per 1% of Stamina. GearQuest 1.4.4's Prot Warrior had crit 42 and hit 25, about 10× the sim, and the generator overrides both.
-   - Expertise has no cap rule yet. Ret (23 vs crit 16), Prot Warrior and Bear value it far above crit; these are the sim's measured values. Revisit if expertise items become common.
+   - Expertise has no cap rule yet. Ret (23 vs crit 16), Enhancement (25 vs 20), Survival (18 vs 16), Prot Warrior and Bear value it above crit; these are the sim's measured values. Revisit if expertise items become common.
 7. Run `test_scales.lua`, `test_parsing.lua` and `check_packaging.lua`. Change a `test_scales.lua` assertion only when the rule it checks has changed on purpose, never just to match new output.
 8. In the CHANGELOG, list which sim preset each spec uses and every value that moved a lot.
 

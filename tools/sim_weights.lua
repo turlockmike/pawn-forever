@@ -1,5 +1,5 @@
 -- Combat-stat weights from the WoWSims WoW Forever simulator (MIT), https://github.com/wowsims/forever
--- at commit 87ce9ed (2026-11-30), copied from ui/specs/<class>/<spec>/presets.ts and ui/specs/druid/feral_ep.ts.
+-- at commit 0f5a06a (2026-12-05), copied from ui/specs/<class>/<spec>/presets.ts and ui/specs/druid/feral_ep.ts.
 -- Values are the sim's EP per point: hit, crit, haste and expertise per point of RATING
 -- (the sim uses 10 hit, 14 crit, 10 haste, 10 expertise rating per 1%, sim/core/base_stats_auto_gen.go).
 -- tools/generate_weights.lua converts them to per 1% and rescales them into GearQuest's units.
@@ -15,7 +15,7 @@ return {
     fury = { preset = "warrior/dps PreBiSFuryEpWeights (dual wield)",
       str = 2.2, agi = 1.7, ap = 1, hit = 1.69, crit = 2.26, haste = 1.76, expertise = 2.35 },
     protection = { preset = "warrior/protection PreBiSBalancedEpWeights", capped = "past",
-      sta = 1.15, str = 0.62, agi = 0.66, ap = 0.27, hit = 0.04, crit = 0.43, haste = 0.17, expertise = 2.35 },
+      sta = 1.15, str = 0.63, agi = 0.58, ap = 0.27, hit = 0.04, crit = 0.43, haste = 0.26, expertise = 2.06 },
   },
   PALADIN = {
     retribution = { preset = "paladin/retribution UnsealedWrathEpWeights", capped = "below",
@@ -23,11 +23,11 @@ return {
   },
   HUNTER = {
     beast_mastery = { preset = "hunter/dps TurretEpWeights", capped = "below",
-      agi = 1, rap = 0.34, hit = 1.26, crit = 0.87, haste = 0.75 },
+      agi = 1, rap = 0.34, hit = 1.32, crit = 0.87, haste = 0.71 },
     marksmanship = { preset = "hunter/dps TurretEpWeights", capped = "below",
-      agi = 1, rap = 0.34, hit = 1.26, crit = 0.87, haste = 0.75 },
+      agi = 1, rap = 0.34, hit = 1.32, crit = 0.87, haste = 0.71 },
     survival = { preset = "hunter/dps MeleeEpWeights", capped = "below",
-      agi = 1, str = 0.41, ap = 0.37, rap = 0.15, hit = 2.48, crit = 1, haste = 0.91 },
+      agi = 1, str = 0.38, ap = 0.34, rap = 0.14, hit = 2.32, crit = 1.13, haste = 0.83, expertise = 1.84 },
   },
   ROGUE = {
     assassination = { preset = "rogue/dps EP_PRESET_ASSASSINATION",
@@ -45,7 +45,7 @@ return {
     elemental = { preset = "shaman/elemental DefaultEpWeights (hit below the 17% spell cap)",
       sp = 1, hit = 1.18, crit = 0.61, haste = 1.23 },
     enhancement = { preset = "shaman/enhancement PreBiSEpWeights", capped = "below",
-      str = 2.2, agi = 1.32, ap = 1, hit = 5.2, crit = 2.42, haste = 2.81, expertise = 3.5 },
+      str = 2.2, agi = 1.54, ap = 1, hit = 7.7, crit = 2.91, haste = 2.52, expertise = 5.02 },
   },
   DRUID = {
     balance = { preset = "druid/balance DefaultEpWeights",

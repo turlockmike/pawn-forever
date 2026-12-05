@@ -13,7 +13,7 @@ local ADDONS = os.getenv("ADDONS") or "C:/Program Files (x86)/World of Warcraft/
 local OLD = arg[1]
 
 -- Load Pawn's HawsJon scales with just enough of Pawn stubbed out.
-VgerCore = { IsForever = true }
+PawnCore = { IsForever = true }
 PawnLocal = setmetatable({}, { __index = function() return {} end })
 PawnClassicScaleProviderOptions = {}
 PawnIgnoreStatValue = -1000000

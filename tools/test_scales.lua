@@ -14,9 +14,9 @@ strtrim = function(s) return (s:gsub("^%s+", ""):gsub("%s+$", "")) end
 GetLocale = function() return "enUS" end
 PawnIgnoreStatValue = -1000000
 
-dofile(P .. "Pawn/VgerCore/VgerCore.lua")
-assert(VgerCore.IsForever, "VgerCore doesn't think this is Forever")
-dofile(P .. "Pawn/Core.lua")
+dofile(P .. "Pawn/PawnCore.lua")
+assert(PawnCore.IsForever, "PawnCore does not think this is Forever")
+dofile(P .. "Pawn/Localization.Core.lua")
 dofile(P .. "Pawn/Localization.lua")
 dofile(P .. "Pawn/ScaleTemplates.lua")
 
@@ -99,8 +99,8 @@ assert(combat.Values.Is2HAxe == PawnIgnoreStatValue, "Rogue Combat should still 
 local enh = PawnCommon.Scales[PawnGetProviderScaleName("PawnForever", "SHAMAN2")]
 assert(enh.Values.IsOffHand == PawnIgnoreStatValue, "Shaman should disallow IsOffHand on Forever")
 local function near(a, b) return a and math.abs(a - b) < 0.01 end
--- Sim Agility/Strength for Enhancement is 1.32 / 2.2 = 0.6.
-assert(near(enh.Values.Agility / enh.Values.Strength, 0.6), "Enhancement Agility/Strength should follow the sim (0.6)")
+local enhSim = dofile("tools/sim_weights.lua").SHAMAN.enhancement
+assert(near(enh.Values.Agility / enh.Values.Strength, enhSim.agi / enhSim.str), "Enhancement Agility/Strength should follow the sim")
 assert(enh.Values.Intellect == 1.5, "Enhancement leveling Intellect should be 1.5 (GearQuest 0.75 x 2 leveling)")
 
 -- 3. Sim-blended weights (tools/sim_weights.lua), rescaled into GearQuest's units through the main stat.

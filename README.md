@@ -1,8 +1,8 @@
 # Pawn Forever
 
-An add-on for [Pawn](https://www.curseforge.com/wow/addons/pawn) on **WoW Forever**. It needs Pawn 2.14.4 or newer (tested with Pawn 2.14.10) and does two things:
+An add-on for [Pawn](https://www.curseforge.com/wow/addons/pawn) on **WoW Forever**. It needs Pawn 2.14.4 or newer (checked against Pawn 2.14.12) and does two things:
 
-1. **Reads the tooltip lines Pawn misses on Forever.** Pawn 2.14.10 scores these as 0:
+1. **Reads the tooltip lines Pawn misses on Forever.** Pawn 2.14.12 scores these as 0:
    - `Restores +4 mana per 5 sec.` (944 Forever items)
    - `+24 Block Value`, `+36 Ranged Attack Power`, and `+50 Armor Penetration` (the plain wording without "Equip:")
    - `Equip: +2 Weapon Damage.` on armor, which Pawn reads but no scale values, and elemental damage added to melee/weapon attacks (`Equip: Adds 2 fire damage to your melee attacks.`) — counted as weapon DPS (0.33 DPS per point)
@@ -11,7 +11,7 @@ An add-on for [Pawn](https://www.curseforge.com/wow/addons/pawn) on **WoW Foreve
    - Forever split-crit items (`Equip: Improves your chance to get a Critical Strike with Melee and Ranged attacks by 1.0%.` such as Blackhand's Breadth, and `... with Spells by 1.0%.` such as Eye of the Beast), plus Hunter ranged hit (`Equip: Improves your chance to hit with ranged weapons by 1.0%.`), enabled only for classes that benefit from them
    - Permanent party-aura `Equip:` stats (Medallion of Faith Hp5 and all four Atiesh party auras)
 
-   Running Pawn 2.14.10's own patterns over 36,069 real Forever tooltips leaves 4,434 lines unread in `check_regexes.lua`. With Pawn Forever installed, 3,410 remain, and they are procs, "Use:" effects, monster-specific bonuses and set names that Pawn doesn't score anyway.
+   Running Pawn 2.14.12's own patterns over 34,549 real Forever tooltips leaves 4,158 lines unread in `check_regexes.lua`. With Pawn Forever installed, 3,146 remain, and they are procs, "Use:" effects, monster-specific bonuses and set names that Pawn doesn't score anyway.
 2. **Adds "Pawn Forever" weights for every spec** of all nine classes, plus Forever's extra builds (Battle Mage, Shockadin, Enhancement Tank). Below level 60 the leveling weights apply. At 60 the scales switch to endgame weights automatically. The weights combine GearQuest Forever with the WoWSims Forever simulator's measured weights, tuned for raiding at level 60.
 
 Versions before 1.1.0 also fixed Pawn's hover lag on Forever. Pawn 2.14.2 fixed that itself, so the workaround was removed. Pawn 2.14.3+ natively reads Forever's combined Haste and non-English bonus armor, and Pawn 2.14.4+ allows 1H Axes for Rogues on Forever (inherited automatically).

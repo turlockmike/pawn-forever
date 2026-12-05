@@ -22,8 +22,9 @@ end })
 local function LoadStockPawn()
   PawnRegexes = nil
   PawnNormalizationRegexes = nil
-  dofile(P .. "Pawn/VgerCore/VgerCore.lua")
-  dofile(P .. "Pawn/Core.lua")
+  dofile(P .. "Pawn/PawnCore.lua")
+  assert(PawnCore.IsForever, "PawnCore does not think this is Forever")
+  dofile(P .. "Pawn/Localization.Core.lua")
   dofile(P .. "Pawn/Localization.lua")
   dofile(P .. "Pawn/TooltipParsing.lua")
 end

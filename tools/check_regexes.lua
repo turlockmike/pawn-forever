@@ -19,9 +19,9 @@ LARGE_NUMBER_SEPERATOR = ","
 setmetatable(_G, { __index = function(_, k)
   if type(k) == "string" and k:match("^[A-Z][A-Z0-9_]+$") then return "ZZUNSET_" .. k end
 end })
-dofile(P .. "Pawn/VgerCore/VgerCore.lua")
-assert(VgerCore.IsForever, "VgerCore doesn't think this is Forever")
-dofile(P .. "Pawn/Core.lua")
+dofile(P .. "Pawn/PawnCore.lua")
+assert(PawnCore.IsForever, "PawnCore does not think this is Forever")
+dofile(P .. "Pawn/Localization.Core.lua")
 dofile(P .. "Pawn/Localization.lua")
 dofile(P .. "Pawn/TooltipParsing.lua")
 

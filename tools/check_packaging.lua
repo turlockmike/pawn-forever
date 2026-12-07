@@ -107,10 +107,18 @@ if rawTag then
   fail("CHANGELOG.md contains unescaped HTML-like tag " .. rawTag .. " outside backticks (CurseForge strips it)")
 end
 
--- 5. Release workflow must use --form-string for CurseForge JSON metadata (curl -F truncates at semicolons).
+-- 5. Release workflow must use --form-string for CurseForge JSON metadata (curl -F truncates at semicolons)
+--    and must never reference secrets.* inside a step if: condition (GitHub Actions rejects it at parse time).
 local workflow = readAll(".github/workflows/release.yml")
 if workflow and workflow:find('%-F%s+"metadata=', 1) then
   fail(".github/workflows/release.yml uses -F for metadata (breaks on semicolons); use --form-string")
+end
+if workflow then
+  for line in workflow:gmatch("[^\r\n]+") do
+    if line:match("^%s*if:%s*.*secrets%.") then
+      fail(".github/workflows/release.yml references secrets.* in a step if: condition")
+    end
+  end
 end
 
 print(("ok: %s v%s (%d lua files, %s %dx%d %dbpp TGA, CHANGELOG & workflow verified)"):format(

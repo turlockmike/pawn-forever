@@ -4,7 +4,14 @@
 --   luajit tools/test_parsing.lua
 -- Set ADDONS to your Interface/AddOns folder if Pawn isn't in the default Forever install.
 
-local P = (os.getenv("ADDONS") or "C:/Program Files (x86)/World of Warcraft/_forever_/Interface/AddOns") .. "/"
+local function findAddOns()
+  local env = os.getenv("ADDONS"); if env then return env end
+  for _, p in ipairs({ "C:/Program Files (x86)/World of Warcraft/_forever_/Interface/AddOns", "D:/Games/World of Warcraft/_forever_/Interface/AddOns" }) do
+    local f = io.open(p .. "/Pawn/PawnCore.lua", "rb"); if f then f:close(); return p end
+  end
+  return "C:/Program Files (x86)/World of Warcraft/_forever_/Interface/AddOns"
+end
+local P = findAddOns() .. "/"
 
 GetBuildInfo = function() return "1.60.1", "70790", "", 16001 end
 WOW_PROJECT_ID = 99; WOW_PROJECT_CLASSIC = 2; WOW_PROJECT_MAINLINE = 1

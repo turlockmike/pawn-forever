@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.4.2 (2026-12-08)
+- Raid-readiness weight fixes from WoWSims Forever (`9d41fb0`) and GearQuest Forever 1.4.7:
+- **No wand DPS at level 60:** Priests, Mages, and Warlocks no longer score wand DPS (`7`) at level 60 so raid wands with Spell Power, Crit, Hit, Intellect, and Mp5 aren't drowned out by high-DPS greens. Leveling scales below 60 keep `RangedDps = 7`.
+- **Spell Penetration ("Spell Piercing"):** Now valued across casters and spell hybrids using WoWSims Forever (Shadow `2.49`, Elemental `1.81`, Enhancement `1.545`, Retribution `0.275`, Rogues `0.08–0.32` for poisons), with Balance, Mage, and Warlock using the caster-sim average (`2.15` per Spell Damage).
+- **Armor Penetration:** Added WoWSims Forever Armor Penetration weights for Warriors (`0.09–0.21`), Rogues (`0.17–0.21`), Hunters (`0.12–0.15`), Enhancement (`0.195`), Retribution (`0.096`), Feral Cat (`0.122`), and Bear (`0.054`).
+- **Level-60 weapon DPS:** Replaced GearQuest's leveling weapon-DPS values at level 60 with WoWSims Forever's raid values: BM/MM Hunter `RangedDps` `14` to `3.29`, Survival `MeleeDps` `10` to `2.79` and `RangedDps` `6` to `0.23`, Rogues `MeleeDps` `15` to `3.06–3.44`, Enhancement `MeleeDps` `18` to `7.22`, Feral Cat `MeleeDps` `4.9` to `3.20`, Bear `MeleeDps` `4.9` to `1.90`, Retribution `4.31` to `5.89`, Arms `7` to `7.60`, Protection Warrior `1.75` to `1.08`, Fury `3.41` to `3.47`.
+- **Blend fixes & raid secondary stats:**
+  - BM and Marksmanship Hunter `Ap` now matches `Rap` (`0.34`), and raid Intellect/Spirit/Mp5 follow WoWSims (`Int 0.81`, `Spi 0.21`, `Mp5 0.66`).
+  - Bear and Feral Cat `FeralAp` now matches `Ap` (`0.1354` / `0.3614`).
+  - Balance Druid level-60 weights now follow WoWSims's Arcane-heavy Starfire split (`ArcaneSpellDamage 0.62`, `NatureSpellDamage 0.38`, `Intellect 0.23`, `Mp5 0.08`, `Spirit 0.02`).
+  - Enhancement (`SpellDamage 0.69`, `Fire/NatureSpellDamage 0.345`, `Intellect 1.105`, `Spirit 0.14`), Retribution (`SpellDamage 0.81`, `HolySpellDamage 0.66`, `Intellect 0.62`), Elemental (`FireSpellDamage 0.31`, `NatureSpellDamage 0.69`, `Intellect 0.19`, `Mp5 0.04`), and Shadow (`ShadowSpellDamage 1.0`, `Intellect 0.26`, `Mp5 0.01`) also adopt WoWSims's level-60 secondary stats while keeping GearQuest's mana/Int/Mp5 values for leveling below 60.
+
 ## 1.4.1 (2026-12-04)
 - Weights updated from the newest WoWSims Forever simulator presets. Values below are per 1% at level 60, or per point for Agility.
 - Enhancement Shaman: hit 13 to 19.3, expertise 17.5 to 25.1, crit 16.9 to 20.4, Agility 0.66 to 0.77, haste 14.1 to 12.6.

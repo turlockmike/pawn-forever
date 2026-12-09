@@ -5,7 +5,14 @@
 --   luajit tools/check_regexes.lua --stock    -- Pawn alone
 -- Set ADDONS to your Interface/AddOns folder if it isn't the default Forever install.
 
-local P = (os.getenv("ADDONS") or "C:/Program Files (x86)/World of Warcraft/_forever_/Interface/AddOns") .. "/"
+local function findAddOns()
+  local env = os.getenv("ADDONS"); if env then return env end
+  for _, p in ipairs({ "C:/Program Files (x86)/World of Warcraft/_forever_/Interface/AddOns", "D:/Games/World of Warcraft/_forever_/Interface/AddOns" }) do
+    local f = io.open(p .. "/Pawn/PawnCore.lua", "rb"); if f then f:close(); return p end
+  end
+  return "C:/Program Files (x86)/World of Warcraft/_forever_/Interface/AddOns"
+end
+local P = findAddOns() .. "/"
 local stock = arg[1] == "--stock"
 
 GetBuildInfo = function() return "1.60.1", "70790", "", 16001 end

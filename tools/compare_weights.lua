@@ -9,7 +9,14 @@
 -- Set ADDONS to your Interface/AddOns folder if it isn't the default Forever install (needs Pawn and GearQuestForever).
 -- Pipe through `column -t -s $'\t'` to align the columns.
 
-local ADDONS = os.getenv("ADDONS") or "C:/Program Files (x86)/World of Warcraft/_forever_/Interface/AddOns"
+local function findAddOns()
+  local env = os.getenv("ADDONS"); if env then return env end
+  for _, p in ipairs({ "C:/Program Files (x86)/World of Warcraft/_forever_/Interface/AddOns", "D:/Games/World of Warcraft/_forever_/Interface/AddOns" }) do
+    local f = io.open(p .. "/Pawn/PawnCore.lua", "rb"); if f then f:close(); return p end
+  end
+  return "C:/Program Files (x86)/World of Warcraft/_forever_/Interface/AddOns"
+end
+local ADDONS = findAddOns()
 local OLD = arg[1]
 
 -- Load Pawn's HawsJon scales with just enough of Pawn stubbed out.
@@ -49,23 +56,27 @@ local SPECS = {
   { "DRUID", 11, "balance", 1, "SpellDamage" }, { "DRUID", 11, "feral", 2, "Agility" }, { "DRUID", 11, "bear", 3, "Stamina" }, { "DRUID", 11, "restoration", 4, "Healing" },
 }
 local KEYMAP = { str = "Strength", agi = "Agility", sta = "Stamina", int = "Intellect", spi = "Spirit", ap = "Ap", rap = "Rap",
-  crit = "CritRating", hit = "HitRating", haste = "HasteRating", expertise = "ExpertiseRating", dodge = "DodgeRating",
+  crit = "CritRating", hit = "HitRating", haste = "HasteRating", expertise = "ExpertiseRating",
+  armorPen = "ArmorPenetration", spellPen = "SpellPenetration", dodge = "DodgeRating",
   parry = "ParryRating", mp5 = "Mp5", sp = "SpellDamage", heal = "Healing", defense = "DefenseRating", armor = "Armor" }
 local SIM_PER_PERCENT = { hit = 10, crit = 14, haste = 10, expertise = 10 }
 local COLS = { "Strength", "Agility", "Stamina", "Intellect", "Spirit", "Ap", "Mp5", "CritRating", "HitRating", "HasteRating",
-  "ExpertiseRating", "DodgeRating", "ParryRating", "DefenseRating", "Armor", "MeleeDps" }
+  "ExpertiseRating", "ArmorPenetration", "SpellPenetration", "DodgeRating", "ParryRating", "DefenseRating", "Armor", "MeleeDps", "RangedDps" }
 local SHORT = { Healing = "Heal", SpellDamage = "SP", Strength = "Str", Agility = "Agi", Stamina = "Sta", Intellect = "Int",
   Spirit = "Spi", Ap = "AP", Mp5 = "Mp5", CritRating = "Crit%", HitRating = "Hit%", HasteRating = "Haste%",
-  ExpertiseRating = "Exp%", DodgeRating = "Dodge%", ParryRating = "Parry%", DefenseRating = "Def", Armor = "Armor", MeleeDps = "DPS" }
+  ExpertiseRating = "Exp%", ArmorPenetration = "ArP", SpellPenetration = "SPen", DodgeRating = "Dodge%", ParryRating = "Parry%",
+  DefenseRating = "Def", Armor = "Armor", MeleeDps = "DPS", RangedDps = "RDPS" }
 
 local function fromGQ(row)
-  local o = { MeleeDps = row.dpsWeight }
+  local o = { MeleeDps = row.dpsWeight, RangedDps = row.dpsWeightRanged }
   for k, v in pairs(row.weights) do if KEYMAP[k] then o[KEYMAP[k]] = v end end
   return o
 end
 local function fromSim(sim)
   local o = {}
   for k, v in pairs(sim) do if KEYMAP[k] and type(v) == "number" then o[KEYMAP[k]] = v * (SIM_PER_PERCENT[k] or 1) end end
+  if sim.mhDps then o.MeleeDps = sim.ohDps and (sim.mhDps + sim.ohDps) / 2 or sim.mhDps end
+  if sim.rangedDps then o.RangedDps = sim.rangedDps end
   return o
 end
 local function fromHawsJon(v)

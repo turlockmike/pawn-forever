@@ -3,7 +3,14 @@
 --   luajit tools/test_scales.lua
 -- Set ADDONS to your Interface/AddOns folder if Pawn isn't in the default Forever install.
 
-local P = (os.getenv("ADDONS") or "C:/Program Files (x86)/World of Warcraft/_forever_/Interface/AddOns") .. "/"
+local function findAddOns()
+  local env = os.getenv("ADDONS"); if env then return env end
+  for _, p in ipairs({ "C:/Program Files (x86)/World of Warcraft/_forever_/Interface/AddOns", "D:/Games/World of Warcraft/_forever_/Interface/AddOns" }) do
+    local f = io.open(p .. "/Pawn/PawnCore.lua", "rb"); if f then f:close(); return p end
+  end
+  return "C:/Program Files (x86)/World of Warcraft/_forever_/Interface/AddOns"
+end
+local P = findAddOns() .. "/"
 
 GetBuildInfo = function() return "1.60.1", "70790", "", 16001 end
 WOW_PROJECT_ID = 99; WOW_PROJECT_CLASSIC = 2; WOW_PROJECT_MAINLINE = 1
@@ -121,6 +128,9 @@ assert(protWarrior.CritRating < 10, "Prot Warrior crit must not take GearQuest 1
 assert(not scale("PRIEST3").HasteRating, "Shadow haste (a loss in the sim) should be dropped, not negative")
 local fire = scale("MAGE2")
 assert(fire.HitRating > 10 and fire.HitRating < 13, "Mage spell hit should follow the Forever caster sims (~12)")
+assert(fire.RangedDps == 7, "Mage leveling wand DPS should remain 7 below level 60")
+assert(scale("WARLOCK1").RangedDps == 7, "Warlock leveling wand DPS should remain 7 below level 60")
+assert(scale("PRIEST2").RangedDps == 7, "Priest leveling wand DPS should remain 7 below level 60")
 assert(scale("ROGUE2").ExpertiseRating > 10, "Combat expertise should come from the sim, not GearQuest's 1.6")
 
 -- 4. FirstRunVisibility swapped stock Rogue scales to Pawn Forever scales.
@@ -143,9 +153,29 @@ assert(not visible[PawnGetProviderScaleName("PawnForever", "ROGUE2")], "upgrade 
 currentLevel = 60
 levelUpHandler(nil, "PLAYER_LEVEL_UP", 60)
 assert(PF.CurrentBand == "max", "expected max band at level 60")
-assert(PawnCommon.Scales[PawnGetProviderScaleName("PawnForever", "SHAMAN2")].Values.Intellect == 0.75, "Enhancement max Intellect should be 0.75")
+assert(PawnCommon.Scales[PawnGetProviderScaleName("PawnForever", "SHAMAN2")].Values.Intellect == 1.105, "Enhancement max Intellect should follow the sim (1.105)")
 assert(PawnCommon.Scales[PawnGetProviderScaleName("PawnForever", "DRUID3")].Values.Stamina == 0.72, "Bear max Stamina should be 0.72")
 assert(clearedCache == 1 and resetTooltips == 1, "level 60 transition should clear cache and reset tooltips")
+
+-- 6b. Level-60 raid rules: no wand DPS, SpellPenetration, ArmorPenetration, weapon DPS, FeralAp=Ap, Balance school split.
+assert(scale("MAGE2").RangedDps == nil, "Mage max RangedDps (wand DPS) should be dropped at level 60")
+assert(scale("WARLOCK1").RangedDps == nil, "Warlock max RangedDps (wand DPS) should be dropped at level 60")
+assert(scale("PRIEST2").RangedDps == nil, "Priest max RangedDps (wand DPS) should be dropped at level 60")
+assert(near(scale("PRIEST3").SpellPenetration, 2.49), "Shadow SpellPenetration should be 2.49")
+assert(near(scale("SHAMAN1").SpellPenetration, 1.81), "Elemental SpellPenetration should be 1.81")
+assert(near(scale("DRUID1").SpellPenetration, 2.15), "Balance SpellPenetration should average caster sims (2.15)")
+assert(near(scale("MAGE2").SpellPenetration, 2.15), "Mage SpellPenetration should average caster sims (2.15)")
+assert(near(scale("WARLOCK1").SpellPenetration, 2.15), "Warlock SpellPenetration should average caster sims (2.15)")
+assert(near(scale("SHAMAN2").SpellPenetration, 1.545), "Enhancement SpellPenetration should be 1.545")
+assert(scale("PALADIN_shockadin").SpellPenetration == nil, "Shockadin (Holy) should have no SpellPenetration")
+assert(scale("PRIEST2").SpellPenetration == nil, "Healers should have no SpellPenetration")
+assert(scale("WARRIOR1").ArmorPenetration > 0 and scale("ROGUE2").ArmorPenetration > 0 and scale("HUNTER1").ArmorPenetration > 0, "Physical specs should value ArmorPenetration")
+assert(scale("HUNTER1").Ap == 0.34 and scale("HUNTER1").Rap == 0.34, "BM Hunter Ap should equal Rap (0.34)")
+assert(scale("HUNTER1").RangedDps == 3.29 and scale("HUNTER2").RangedDps == 3.29, "BM/MM Hunter max RangedDps should be 3.29")
+assert(scale("DRUID3").FeralAp == scale("DRUID3").Ap and near(scale("DRUID3").MeleeDps, 1.8957), "Bear FeralAp should equal Ap and MeleeDps should follow sim")
+assert(scale("DRUID2").FeralAp == scale("DRUID2").Ap and near(scale("DRUID2").MeleeDps, 3.2011), "Cat FeralAp should equal Ap and MeleeDps should follow sim")
+local bal = scale("DRUID1")
+assert(bal.ArcaneSpellDamage == 0.62 and bal.NatureSpellDamage == 0.38 and bal.Intellect == 0.23 and bal.Mp5 == 0.08, "Balance max secondary stats should follow sim")
 
 -- 7. Slash commands: /pff stock & /pff forever.
 assert(SLASH_PAWN_FOREVER1 == "/pff" and SLASH_PAWN_FOREVER2 == "/pawn_forever", "slash commands should be /pff and /pawn_forever")
